@@ -1,16 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Настройки</title><link rel="stylesheet" href="css/game.css"><main class="frame"><div class="brandline">
  <span class="herald left" aria-hidden="true">♛</span>
  <div class="scroll">
- <svg viewBox="0 0 850 142" role="img" aria-label="Побег из лабиринта">
- <defs><path id="arch" d="M110 95 Q425 -10 740 95"/></defs>
- <g stroke="#70451e" stroke-width="4" fill="#efce8b" stroke-linejoin="round">
- <path d="M80 42 Q33 16 25 48 Q30 81 75 109 Q102 138 136 108 L132 70Z"/>
- <path d="M770 42 Q817 16 825 48 Q820 81 775 109 Q748 138 714 108 L718 70Z"/>
- <path d="M54 67 Q425 -38 796 67 L771 119 Q425 26 79 119Z"/>
- <path d="M27 48 Q52 75 80 42 M823 48 Q798 75 770 42" fill="none"/>
- </g>
- <path d="M79 112 Q425 16 771 112" fill="none" stroke="#a77533" stroke-width="2"/>
- <text text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="45" fill="#392311"><textPath href="#arch" startOffset="50%">Побег из лабиринта</textPath></text>
- </svg></div>
+ <img src="assets/interface/scroll.svg" alt="Побег из лабиринта"></div>
  <span class="herald right" aria-hidden="true">♛</span>
  </div><h1>Настройки</h1><section class="parchment"><label><input type="checkbox" id="sound"> Включить звук</label><p>Настройка сохраняется автоматически.</p></section><div class="game-actions"><a href="index.html?menu=1">В главное меню</a></div></main><script>const s=document.getElementById('sound');s.checked=localStorage.getItem('sound')!=='false';s.onchange=()=>localStorage.setItem('sound',String(s.checked));</script></html>
