@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="120" viewBox="0 0 640 120"><path d="M55 38L15 15L5 45L50 105L105 95L540 95L590 105L635 45L625 15L585 38Z" fill="#edd099" stroke="#744c22" stroke-width="4"/><path d="M40 51Q320 -28 600 51L575 104Q320 37 65 104Z" fill="#f8dfa2" stroke="#744c22" stroke-width="4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 142" role="img" aria-label="Побег из лабиринта">
+ <defs><path id="arch" d="M110 95 Q425 -10 740 95"/></defs>
+ <g stroke="#70451e" stroke-width="4" fill="#efce8b" stroke-linejoin="round">
+ <path d="M80 42 Q33 16 25 48 Q30 81 75 109 Q102 138 136 108 L132 70Z"/>
+ <path d="M770 42 Q817 16 825 48 Q820 81 775 109 Q748 138 714 108 L718 70Z"/>
+ <path d="M54 67 Q425 -38 796 67 L771 119 Q425 26 79 119Z"/>
+ <path d="M27 48 Q52 75 80 42 M823 48 Q798 75 770 42" fill="none"/>
+ </g>
+ <path d="M79 112 Q425 16 771 112" fill="none" stroke="#a77533" stroke-width="2"/>
+ <text text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="45" fill="#392311"><textPath href="#arch" startOffset="50%">Побег из лабиринта</textPath></text>
+ </svg>
