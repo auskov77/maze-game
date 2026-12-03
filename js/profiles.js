@@ -11,4 +11,4 @@ $('create-file').onclick=()=>action(()=>ProfileFile.create());
 $('export-file').onclick=()=>action(()=>ProfileFile.export());
 $('import-file').onclick=()=>$('json-input').click();
 $('json-input').onchange=()=>action(async()=>{const f=$('json-input').files[0];if(!f)return;const list=ProfileFile.parse(await f.text());if(confirm('Заменить текущие профили данными JSON?')){Progress.save(list);await ProfileFile.sync()}$('json-input').value=''});
-render();if(localStorage.getItem('mazeFilePending'))ProfileFile.sync().then(status);else status();
+render();if(Progress.read('mazeFilePending'))ProfileFile.sync().then(status);else status();
