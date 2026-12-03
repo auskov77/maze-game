@@ -9,7 +9,7 @@ document.body.innerHTML='<main class="frame ended"><h1>Игра завершен
 $('start').onclick=()=>location.href='profiles.html';
 $('levels').onclick=()=>location.href='profiles.html';
 $('about').onclick=()=>location.href='about.html';
-$('close').onclick=requestExit;
+
 $('settings').onclick=()=>location.href='settings.html';
 $('results').onclick=()=>location.href='results.html';
 $('contacts').onclick=e=>{e.preventDefault();info('Контакты','<p>Контактные данные разработчика будут добавлены перед публикацией.</p>')};
