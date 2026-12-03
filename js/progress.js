@@ -1,10 +1,21 @@
+// Local SQLite API. Synchronous requests keep existing game flow intact.
 const Progress={
-list(){try{return JSON.parse(localStorage.getItem('mazeProfiles')||'[]')}catch{return []}},
-active(){return this.list().find(p=>p.id===localStorage.getItem('mazeActive'))},
-save(list){localStorage.setItem('mazeProfiles',JSON.stringify(list))},
-select(id){if(this.list().some(p=>p.id===id))localStorage.setItem('mazeActive',id)},
-create(name){name=name.trim();if(!name||this.list().some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Введите уникальное имя');const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2),name,results:{}};this.save([...this.list(),p]);this.select(p.id);return p},
-get(){const p=this.active();return p?Math.min(5,Object.keys(p.results).length+1):0},
-complete(n,score){const p=this.active();if(!p||n>this.get())return;p.results[n]=Math.max(p.results[n]||0,score);this.save(this.list().map(x=>x.id===p.id?p:x))},
-reset(){const p=this.active();if(p){p.results={};this.save(this.list().map(x=>x.id===p.id?p:x))}}
+ request(path,data){
+  if(location.protocol==='file:')throw Error('Запустите игру через py server.py и откройте http://127.0.0.1:8000');
+  const xhr=new XMLHttpRequest();
+  xhr.open(data===undefined?'GET':'POST','/api/'+path,false);
+  if(data!==undefined)xhr.setRequestHeader('Content-Type','application/json');
+  xhr.send(data===undefined?null:JSON.stringify(data));
+  const result=JSON.parse(xhr.responseText);
+  if(xhr.status!==200)throw Error(result.error||'Ошибка сохранения');
+  return result;
+ },
+ list(){return this.request('players')},
+ active(){return this.list().find(p=>p.id===localStorage.getItem('mazeActive'))},
+ select(id){if(this.list().some(p=>p.id===id))localStorage.setItem('mazeActive',id)},
+ create(name){const p=this.request('players',{name:name.trim()});this.select(p.id);return p},
+ get(){const p=this.active();return p?Math.min(5,Object.keys(p.results).length+1):0},
+ complete(n,score){const id=localStorage.getItem('mazeActive');return this.request('complete',{id,level:n,score})},
+ reset(){return this.request('reset',{id:localStorage.getItem('mazeActive')})}
 };
+if(location.protocol==='file:'){alert('Для сохранения профилей запустите py server.py в папке игры.');location.replace('http://127.0.0.1:8000/')}
