@@ -16,6 +16,8 @@ const AudioFX={
     osc.connect(volume).connect(c.destination);osc.start(t);osc.stop(t+duration+.02);
   },
   win(){this.init();[262,330,392,523,659].forEach((f,i)=>this.tone(f,.32,i*.17,'sawtooth'))},
+  fall(){this.init();if(!this.ctx||localStorage.getItem('sound')==='false')return;const c=this.ctx,o=c.createOscillator(),v=c.createGain(),t=c.currentTime;o.type='triangle';o.frequency.setValueAtTime(850,t);o.frequency.exponentialRampToValueAtTime(95,t+.65);v.gain.setValueAtTime(.08,t);v.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(v).connect(c.destination);o.start(t);o.stop(t+.72)},
+  finale(){this.init();[392,392,523,659,784,659,784,1047].forEach((f,i)=>this.tone(f,.45,i*.19,'sawtooth'))},
   lose(){this.init();[260,206,163].forEach((f,i)=>this.tone(f,.35,i*.3))},
   snoreStart(){
     this.init();this.snoreStop();
