@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Побег из лабиринта — История героя</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#39230f;background:#ead2a0;font-family:Georgia,serif}
+main{min-height:100vh;padding:clamp(16px,3vw,44px);border:8px double #80501f;background:radial-gradient(ellipse,#fff0c9,#d9b77a);display:flex;flex-direction:column;gap:20px}
+header{text-align:center}
+h1{margin:0 auto;padding:20px;border:4px double #80501f;border-radius:50% 50% 12% 12% / 25% 25% 12% 12%;background:#f4d89d;font-size:clamp(26px,4vw,58px);max-width:1050px}
+h2{margin:12px 0;font-size:clamp(20px,2.5vw,34px)}
+.story{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px;gap:16px;align-items:center;flex:1}
+.picture,.paper{border:4px double #80501f;background:#f9e5b5;min-height:340px}
+.picture{width:100%;height:auto;aspect-ratio:4/3;display:block}
+.paper{padding:clamp(20px,3vw,44px);display:flex;flex-direction:column;justify-content:center}
+.paper h3{color:#8a211b;font-size:clamp(24px,3vw,40px);margin:12px 0}
+.paper p{font-size:clamp(18px,2vw,27px);line-height:1.5;margin:0}
+button,a.action{font: bold 20px Georgia,serif;color:#39230f;background:#f4d89d;border:3px double #80501f;border-radius:8px;padding:12px 20px;cursor:pointer;text-decoration:none}
+.arrow{padding:10px 4px}
+button:focus-visible,a:focus-visible{outline:3px solid #8a211b;outline-offset:4px}
+button:disabled{opacity:.4;cursor:default}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.dot{width:19px;height:19px;border:2px solid #39230f;border-radius:50%;padding:0}
+.dot[aria-current="true"]{background:#8a211b}
+footer{display:flex;justify-content:space-between;gap:12px}
+a.action{background:#8a211b;color:#fff0c9}
+@media(max-width:760px){.story{grid-template-columns:32px 1fr 32px}.picture,.paper{grid-column:2;min-height:0}.picture{grid-row:1}.paper{grid-row:2}.prev{grid-column:1;grid-row:1/3}.next{grid-column:3;grid-row:1/3}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Побег из лабиринта</h1><h2>— История нашего героя —</h2></header>
+<section class="story" aria-label="Предыстория">
+<button class="arrow prev" id="prev" aria-label="Предыдущий кадр">◀</button>
+<svg class="picture" id="picture" viewBox="0 0 640 480" role="img" aria-label="Иллюстрация истории">
+<defs>
+<g id="hero" stroke="#39230f" stroke-width="3" stroke-linejoin="round">
+<path d="M-38 92 Q-80 70 -108 100 Q-80 91 -52 120 L-20 110" fill="#a32d22"/>
+<path d="M-34 130 L-48 205 H-10 L0 166 L12 205 H48 L34 130" fill="#73502e"/>
+<path d="M-38 85 Q0 72 38 85 L50 145 H-50Z" fill="#98683b"/>
+<path d="M-36 15 Q-50 80 0 88 Q42 76 38 22Z" fill="#e4b47e"/>
+<path d="M-30 45 L-10 41 M9 41 L29 45 M-6 70 Q9 74 20 66 M0 46 L-5 61 L7 61" fill="none"/>
+<path d="M-48 18 L-35 -28 Q-10 -43 0 -28 Q20 -44 36 -27 L48 18" fill="#78502c"/>
+<ellipse cy="18" rx="76" ry="12" fill="#78502c"/>
+<path d="M-38 5 H38" stroke="#39230f" stroke-width="8"/>
+<path d="M-38 85 Q0 101 38 85 L35 100 Q0 115 -38 99Z" fill="#a32d22"/>
+<path d="M-48 205 H-9 V218 H-58Z M12 205 H48 L58 218 H12Z" fill="#39230f"/>
+</g>
+<g id="mountains" fill="#d5b77d" stroke="#80501f" stroke-width="3"><path d="M0 300 L110 130 L175 230 L280 85 L405 250 L500 120 L640 300Z"/><path d="M0 340 Q160 260 320 340 T640 340 V480 H0Z" fill="#c4a06a"/></g>
+<g id="gate" stroke="#39230f" stroke-width="4"><path d="M-100 160 V0 Q0 -100 100 0 V160Z" fill="#9b825d"/><path d="M-65 160 V10 Q0 -55 65 10 V160Z" fill="#39230f"/></g>
+</defs>
+<rect width="640" height="480" fill="#f6dfac"/>
+<g id="scene"></g>
+</svg>
+<article class="paper" aria-live="polite"><span id="counter"></span><h3 id="heading"></h3><p id="description"></p></article>
+<button class="arrow next" id="next" aria-label="Следующий кадр">▶</button>
+</section>
+<div class="controls" id="controls" aria-label="Выбор кадра"></div>
+<footer><button id="exit">↪ Выход</button><a class="action" href="index.html">Продолжить ▶</a></footer>
+</main>
+<script>
+const landscape='<use href="#mountains"/>';
+const hero=(x,y,s=1)=>'<use href="#hero" transform="translate('+x+' '+y+') scale('+s+')"/>';
+const slides=[
+{title:'Маленький путешественник',text:'Наш герой — отважный искатель приключений, привыкший к опасным путешествиям и древним загадкам. Однажды он узнал о легендарном лабиринте, где скрыт артефакт, исполняющий желания.',art:landscape+'<path d="M420 480 Q540 340 440 260" fill="none" stroke="#f9e5b5" stroke-width="40"/><path d="M390 250 V160 H420 V130 H450 V160 H480 V250Z" fill="#80501f"/>'+hero(170,205,1.1)},
+{title:'Таинственная находка',text:'После долгого пути среди гор путешественник обнаружил древние каменные ворота. Загадочные знаки указывали на вход в легендарный лабиринт.',art:landscape+'<use href="#gate" transform="translate(430 170) scale(1.3)"/>'+hero(145,235,.85)},
+{title:'Ловушка',text:'Стоило герою переступить порог, как тяжёлые ворота захлопнулись. Обратного пути больше не было. Теперь ему предстояло найти другой выход.',art:'<rect width="640" height="480" fill="#a88b61"/><use href="#gate" transform="translate(320 140) scale(1.5)"/><path d="M225 150 H415 V380 H225Z" fill="#806b4e" stroke="#39230f" stroke-width="5"/><path d="M225 210 H415 M225 270 H415 M225 330 H415" stroke="#39230f" stroke-width="4"/>'+hero(125,245,.8)},
+{title:'Путь к свободе',text:'Внутри его ожидали пропасти, острые шипы и опасные платформы. Чтобы открыть путь дальше, путешественнику придётся отыскать спрятанные ключи.',art:'<path d="M0 380 H180 V480 H0Z M270 280 H420 V310 H270Z M470 370 H640 V480 H470Z" fill="#987347" stroke="#39230f" stroke-width="4"/><path d="M180 480 L210 415 L240 480 L270 415 L300 480 L330 415 L360 480 L390 415 L420 480 L450 415 L480 480" fill="#80501f"/><g fill="none" stroke="#9b6818" stroke-width="12"><circle cx="350" cy="210" r="18"/><path d="M368 210 H410 V230 M390 210 V225"/></g>'+hero(95,205,.8)},
+{title:'Начало приключения',text:'Вдалеке показался финишный флаг. Герой поправил свой шарф и решительно шагнул вперёд. Теперь судьба путешественника в твоих руках!',art:landscape+'<path d="M0 390 H200 V480 H0Z M440 340 H640 V480 H440Z" fill="#987347" stroke="#39230f" stroke-width="4"/><path d="M500 340 V175" stroke="#39230f" stroke-width="7"/>'+Array.from({length:24},(_,i)=>'<rect x="'+(504+i%6*16)+'" y="'+(175+Math.floor(i/6)*16)+'" width="16" height="16" fill="'+((i%6+Math.floor(i/6))%2?'#fff0c9':'#39230f')+'"/>').join('')+hero(110,215,.8)}
+];
+let current=0,timer=null,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const byId=id=>document.getElementById(id);
+const dots=slides.map((_,i)=>{const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label','Кадр '+(i+1));b.onclick=()=>show(i);byId('controls').append(b);return b});
+const pause=document.createElement('button');byId('controls').append(pause);
+function schedule(){clearTimeout(timer);pause.textContent=playing?'Пауза':'Воспроизвести';if(playing&&current<slides.length-1)timer=setTimeout(()=>show(current+1),8000)}
+function show(i){current=Math.max(0,Math.min(i,slides.length-1));const s=slides[current];byId('heading').textContent=s.title;byId('description').textContent=s.text;byId('counter').textContent=(current+1)+' из '+slides.length;byId('scene').innerHTML=s.art;byId('picture').setAttribute('aria-label',s.title);dots.forEach((b,j)=>b.setAttribute('aria-current',String(j===current)));byId('prev').disabled=current===0;byId('next').disabled=current===slides.length-1;schedule()}
+pause.onclick=()=>{playing=!playing;if(playing&&current===slides.length-1)show(0);else schedule()};
+byId('prev').onclick=()=>show(current-1);
+byId('next').onclick=()=>show(current+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(current-1);if(e.key==='ArrowRight')show(current+1)});
+byId('exit').onclick=()=>{if(confirm('Выйти из игры?')){playing=false;schedule();window.close();if(!window.closed)alert('Закройте вкладку браузера, чтобы выйти.')}};
+show(0);
+</script>
+</body>
+</html>
