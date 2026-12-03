@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 142" role="img" aria-label="Побег из лабиринта">
- <defs><path id="arch" d="M110 95 Q425 -10 740 95"/></defs>
- <g stroke="#70451e" stroke-width="4" fill="#efce8b" stroke-linejoin="round">
- <path d="M80 42 Q33 16 25 48 Q30 81 75 109 Q102 138 136 108 L132 70Z"/>
- <path d="M770 42 Q817 16 825 48 Q820 81 775 109 Q748 138 714 108 L718 70Z"/>
- <path d="M54 67 Q425 -38 796 67 L771 119 Q425 26 79 119Z"/>
- <path d="M27 48 Q52 75 80 42 M823 48 Q798 75 770 42" fill="none"/>
- </g>
- <path d="M79 112 Q425 16 771 112" fill="none" stroke="#a77533" stroke-width="2"/>
- <text text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="45" fill="#392311"><textPath href="#arch" startOffset="50%">Побег из лабиринта</textPath></text>
- </svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 180"><defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#ffe6a2"/><stop offset=".55" stop-color="#f4c66e"/><stop offset="1" stop-color="#b77b35"/></linearGradient><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#75481e" stroke-width=".5" opacity=".45"/></pattern><path id="arch" d="M230 99 Q550 31 870 99"/></defs><g stroke="#24190e" stroke-width="3" stroke-linejoin="round"><path d="M0 110L125 93 153 79 180 105 153 127 125 116Z M1100 110L975 93 947 79 920 105 947 127 975 116Z" fill="#d8b681"/><path d="M100 64Q144 14 200 35L225 135Q197 177 145 169Q112 164 125 139Z M1000 64Q956 14 900 35L875 135Q903 177 955 169Q988 164 975 139Z" fill="url(#paper)"/><path d="M155 53Q550 -45 945 53L912 139Q550 42 188 139Z" fill="url(#paper)"/><path d="M155 53Q550 -45 945 53L912 139Q550 42 188 139Z" fill="url(#hatch)" opacity=".25"/><path d="M165 61Q550 -32 935 61 M188 131Q550 34 912 131" fill="none" stroke="#8a5526" stroke-width="2"/><path d="M100 64Q150 75 148 142Q145 162 190 151L188 139Q165 145 170 128L200 35Q145 20 100 64Z M1000 64Q950 75 952 142Q955 162 910 151L912 139Q935 145 930 128L900 35Q955 20 1000 64Z" fill="url(#paper)"/><path d="M112 63Q157 79 158 141M988 63Q943 79 942 141M130 151Q151 175 190 157M970 151Q949 175 910 157" fill="none" stroke="#74471d" stroke-width="2"/></g><text font-family="Georgia,serif" font-weight="bold" font-size="57" fill="#24170e" text-anchor="middle"><textPath href="#arch" startOffset="50%">Побег из лабиринта</textPath></text></svg>
