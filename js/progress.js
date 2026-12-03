@@ -1,0 +1,1 @@
+const Progress={get(){return Math.max(1,Math.min(5,Number(localStorage.getItem('mazeUnlocked'))||1))},unlock(n){localStorage.setItem('mazeUnlocked',Math.max(this.get(),Math.min(5,n+1)))}};
