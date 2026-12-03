@@ -1,1 +1,23 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><title>Выбор уровня</title><link rel="stylesheet" href="css/game.css"><main><h1>Выбор уровня</h1><nav id="levels"></nav><p><a href="index.html?menu=1">Главное меню</a></p></main><script src="js/progress.js"></script><script src="js/levels.js"></script><script>LEVELS.forEach((name,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+name+(i+1>Progress.get()?' 🔒':'');b.disabled=i+1>Progress.get();b.onclick=()=>location.href='play.html?level='+(i+1);document.getElementById('levels').append(b)})</script></html>
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Побег из лабиринта — Уровни</title><link rel="stylesheet" href="css/game.css">
+</head><body><main class="frame">
+<h1>Уровни игры</h1>
+<p style="text-align:center">Каждый следующий уровень открывается после успешного прохождения предыдущего.</p>
+<section class="level-grid" id="levels" aria-label="Выбор уровня"></section>
+<div class="game-actions"><a href="index.html?menu=1">⌂ В главное меню</a></div>
+</main>
+<script src="js/progress.js"></script><script src="js/levels.js"></script>
+<script>
+LEVELS.forEach((name,i)=>{
+ const unlocked=i+1<=Progress.get();
+ const item=document.createElement('article');item.className='level-card';
+ const title=document.createElement('strong');title.textContent='Уровень '+(i+1)+'. '+name;
+ const image=document.createElement('img');image.src='assets/levels/level-'+(i+1)+'.svg';image.alt='';
+ const button=document.createElement('button');button.type='button';
+ button.textContent=unlocked?'▶ Играть':'🔒 Заблокирован';
+ button.disabled=!unlocked;
+ button.onclick=()=>location.href='play.html?level='+(i+1);
+ item.append(title,image,button);document.getElementById('levels').append(item);
+});
+</script></body></html>
