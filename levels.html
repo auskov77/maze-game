@@ -8,13 +8,14 @@
  <span class="herald right" aria-hidden="true">♛</span>
  </div>
 <h1>Уровни игры</h1>
-<p style="text-align:center">Каждый следующий уровень открывается после успешного прохождения предыдущего.</p>
+<p id="level-note" style="text-align:center">Каждый следующий уровень открывается после успешного прохождения предыдущего.</p>
 <section class="level-grid" id="levels" aria-label="Выбор уровня"></section>
 <div class="game-actions"><a href="index.html?menu=1">⌂ В главное меню</a></div>
 </main>
 <script src="js/storage.js"></script><script src="js/progress.js"></script><script src="js/levels.js"></script>
 <script>
 if(!Progress.active())location.replace('profiles.html');
+if(Progress.isDemo())document.getElementById('level-note').textContent='Demo: доступен только уровень 1. Для остальных уровней зарегистрируйтесь.';
 LEVELS.forEach((name,i)=>{
  const unlocked=i+1<=Progress.get();
  const item=document.createElement('article');item.className='level-card';
