@@ -51,3 +51,5 @@ dialog label{display:block;margin:14px}
 
 /* Shared parchment surface */
 .frame{background:radial-gradient(ellipse at center,#fff0cd 0%,#f6d9a5 65%,#d4a66c 100%);background-image:url("../assets/interface/parchment.svg"),radial-gradient(ellipse at center,#fff0cd 0%,#f6d9a5 65%,#d4a66c 100%);background-size:240px 240px,cover}.brandline{flex-shrink:0}.frame:not(:has(.story)):not(:has(.menu-layout)) .brandline{height:clamp(65px,12vh,110px);min-height:0}.frame:not(:has(.story)):not(:has(.menu-layout)) .scroll{width:min(650px,100%,65vh)}
+
+.frame .brandline,.frame:not(:has(.story)):not(:has(.menu-layout)) .brandline{height:clamp(75px,15vh,145px);min-height:0;padding:0 70px;flex-shrink:0}.frame .brandline .scroll,.frame:not(:has(.story)):not(:has(.menu-layout)) .scroll{width:min(850px,100%,80vh);max-height:none}.scroll img{display:block;width:100%;height:auto}.menu-close{display:none!important}@media(max-width:850px){.frame .brandline,.frame:not(:has(.story)):not(:has(.menu-layout)) .brandline{padding:0 40px}}
