@@ -15,3 +15,5 @@ $('results').onclick=()=>location.href='results.html';
 $('contacts').onclick=e=>{e.preventDefault();info('Контакты','<p>Контактные данные разработчика будут добавлены перед публикацией.</p>')};
 $('privacy').onclick=e=>{e.preventDefault();info('Конфиденциальность','<p>Данные прогресса и настройки сохраняются локально в браузере. Полная политика будет добавлена перед публичным запуском.</p>')};
 $('modal-close').onclick=()=>modal.close();
+
+$('exit').onclick=requestExit;
