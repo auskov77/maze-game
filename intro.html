@@ -73,11 +73,11 @@ const slides=[
 {title:'Путь к свободе',text:'Внутри его ожидали пропасти, острые шипы и опасные платформы. Чтобы открыть путь дальше, путешественнику придётся отыскать спрятанные ключи.',art:'<path d="M0 380 H180 V480 H0Z M270 280 H420 V310 H270Z M470 370 H640 V480 H470Z" fill="#987347" stroke="#39230f" stroke-width="4"/><path d="M180 480 L210 415 L240 480 L270 415 L300 480 L330 415 L360 480 L390 415 L420 480 L450 415 L480 480" fill="#80501f"/><g fill="none" stroke="#9b6818" stroke-width="12"><circle cx="350" cy="210" r="18"/><path d="M368 210 H410 V230 M390 210 V225"/></g>'+hero(95,205,.8)},
 {title:'Начало приключения',text:'Вдалеке показался финишный флаг. Герой поправил свой шарф и решительно шагнул вперёд. Теперь судьба путешественника в твоих руках!',art:landscape+'<path d="M0 390 H200 V480 H0Z M440 340 H640 V480 H440Z" fill="#987347" stroke="#39230f" stroke-width="4"/><path d="M500 340 V175" stroke="#39230f" stroke-width="7"/>'+Array.from({length:24},(_,i)=>'<rect x="'+(504+i%6*16)+'" y="'+(175+Math.floor(i/6)*16)+'" width="16" height="16" fill="'+((i%6+Math.floor(i/6))%2?'#fff0c9':'#39230f')+'"/>').join('')+hero(110,215,.8)}
 ];
-let current=0,timer=null,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let current=0,timer=null,playing=false;
 const byId=id=>document.getElementById(id);
 const dots=slides.map((_,i)=>{const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label','Кадр '+(i+1));b.onclick=()=>show(i);byId('controls').append(b);return b});
-const pause=document.createElement('button');byId('controls').append(pause);
-function schedule(){clearTimeout(timer);pause.textContent=playing?'Пауза':'Воспроизвести';if(playing&&current<slides.length-1)timer=setTimeout(()=>show(current+1),8000)}
+const pause=document.createElement('button');
+function schedule(){clearTimeout(timer);pause.textContent=playing?'Пауза':'Воспроизвести';}
 function show(i){current=Math.max(0,Math.min(i,slides.length-1));const s=slides[current];byId('heading').textContent=s.title;byId('description').textContent=s.text;byId('counter').textContent=(current+1)+' из '+slides.length;byId('scene').innerHTML=s.art;byId('picture').setAttribute('aria-label',s.title);dots.forEach((b,j)=>b.setAttribute('aria-current',String(j===current)));byId('prev').disabled=current===0;byId('next').disabled=current===slides.length-1;schedule()}
 pause.onclick=()=>{playing=!playing;if(playing&&current===slides.length-1)show(0);else schedule()};
 byId('prev').onclick=()=>show(current-1);
