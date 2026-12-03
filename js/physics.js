@@ -1,0 +1,1 @@
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}function movePlayer(p,dx,dt,platforms){p.x=Math.max(0,Math.min(1000-p.w,p.x+dx*dt));const old=p.y+p.h;p.vy+=1000*dt;p.y+=p.vy*dt;p.grounded=false;for(const s of platforms){if(p.vy>=0&&old<=s.y&&p.y+p.h>=s.y&&p.x+p.w>s.x&&p.x<s.x+s.w){p.y=s.y-p.h;p.vy=0;p.grounded=true;break}}}
