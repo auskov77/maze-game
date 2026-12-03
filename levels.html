@@ -9,6 +9,7 @@
 </main>
 <script src="js/progress.js"></script><script src="js/levels.js"></script>
 <script>
+if(!Progress.active())location.replace('profiles.html');
 LEVELS.forEach((name,i)=>{
  const unlocked=i+1<=Progress.get();
  const item=document.createElement('article');item.className='level-card';
