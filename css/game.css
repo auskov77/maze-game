@@ -31,3 +31,4 @@ button,a.action{font-weight:bold}
 .trumpet{display:inline-block;animation:fanfare .55s ease-in-out infinite alternate}
 @keyframes fanfare{to{transform:rotate(-18deg) scale(1.12)}}
 @media(max-width:620px){body{padding:0}.game-header,.game-footer{padding:9px}.game-footer>span{font-size:14px}#score{min-width:0}#lives{min-width:0}}
+main.frame:has(#field){height:calc(100dvh - 36px);min-height:0}main.frame:has(#field) canvas{flex:1;min-height:0;object-fit:contain}.game-header,.game-footer{flex-shrink:0}table{border-collapse:collapse;width:100%}th,td{padding:12px;border-bottom:1px solid #895724;text-align:left}input,select{font:inherit;max-width:100%;padding:8px}button:disabled{opacity:.5;cursor:not-allowed}
