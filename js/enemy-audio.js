@@ -12,12 +12,29 @@ window.EnemySound=(()=>{
         'Охранник':{step:'step',pace:35,rate:.83,attack:'shot',death:'death'}
     };
     const states=new Map();
-    function cue(e,hero,name,gain,rate=1,duration){
+    function cue(e,hero,name,gain,rate=1,duration,fallback){
         if(!hero||!e||!name)return null;
         const distance=Math.hypot(e.x-hero.x,e.y-hero.y);
         const attenuation=1/(1+(distance/240)**2);
         const options={gain:gain*attenuation,rate,duration};
-        const source=['shot','death'].includes(name)?api?.playRecorded(name,options):api?.play('enemy:'+name,options);
+        let source=['shot','death'].includes(name)?api?.playRecorded(name,options):api?.play('enemy:'+name,options);
+        if(!source && fallback && api?.synth){
+            source=api.synth('enemy:fallback:'+fallback, fallback==='hiss'?.72:.38,
+                (t,white,noise)=>{
+                    if(fallback==='hiss'){
+                        const envelope=Math.min(1,t/.06)*Math.exp(-3*t);
+                        return envelope*(.65*(white-noise)+.25*noise+
+                            .10*Math.sin(2*Math.PI*95*t));
+                    }
+                    let sample=0;
+                    for(const onset of [0,.065,.145]){
+                        const dt=t-onset;
+                        if(dt>=0)sample+=Math.exp(-65*dt)*
+                            (.55*white+.25*Math.sin(2*Math.PI*850*dt));
+                    }
+                    return sample;
+                },options);
+        }
         if(source){
             let state=states.get(e);
             if(!state){state={x:e.x,distance:0,sources:new Set()};states.set(e,state);}
@@ -38,7 +55,8 @@ window.EnemySound=(()=>{
         if(!p||e.dead)return;
         const intimidating=['hiss','growl','grunt'].includes(p.attack);
         const gain=p.attack==='shot'?.975:intimidating?.884:.780;
-        cue(e,hero,p.attack,gain,e.kind==='Охранник'?.9:1,.8);
+        cue(e,hero,p.attack,gain,e.kind==='Охранник'?.9:1,.8,
+            e.kind==='Мумия'?'hiss':e.kind==='Скелет'?'bones':null);
     }
     function death(e,hero){
         stop(e);
