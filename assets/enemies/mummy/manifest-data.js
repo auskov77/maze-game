@@ -1,8 +1,8 @@
 /* Generated from assets/enemies/mummy/manifest.json by tools/generate-file-protocol-data.js. Do not edit directly. */
 window.MUMMY_MANIFEST_DATA = {
   "id": "mummy",
-  "width": 512,
-  "height": 512,
+  "width": 192,
+  "height": 192,
   "animations": {
     "idle": {
       "fps": 6,

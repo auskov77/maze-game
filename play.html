@@ -105,13 +105,13 @@ function loadMummyResources(){
  });
  mummyResources.promise=manifestPromise.then(manifest=>{
   const names=['idle','walk','attack','punchDeath','kickDeath','whipDeath','shotDeath','victory'];
-  if(manifest.id!=='mummy'||manifest.width!==512||manifest.height!==512||names.some(name=>!Array.isArray(manifest.animations?.[name]?.frames)||!manifest.animations[name].frames.length))throw new Error('Invalid mummy manifest');
+  if(manifest.id!=='mummy'||manifest.width!==192||manifest.height!==192||names.some(name=>!Array.isArray(manifest.animations?.[name]?.frames)||!manifest.animations[name].frames.length))throw new Error('Invalid mummy manifest');
   mummyResources.manifest=manifest;
   return Promise.all(names.flatMap(name=>manifest.animations[name].frames.map(frame=>new Promise(resolve=>{
    const key=name+'/'+frame;
    if(mummyResources.images.has(key)||mummyResources.failed.has(key)){resolve();return}
    const image=new Image();
-   image.onload=()=>{mummyResources.images.set(key,image);resolve()};
+   image.onload=()=>{if(image.naturalWidth!==manifest.width||image.naturalHeight!==manifest.height)mummyResources.failed.add(key);else mummyResources.images.set(key,image);resolve()};
    image.onerror=()=>{mummyResources.failed.add(key);resolve()};
    image.src='assets/enemies/mummy/'+frame;
   }))));
@@ -132,15 +132,16 @@ function drawMummySprite(e){
  const frameIndex=Math.max(0,Math.floor(framePosition));
  const index=e.pose==='idle'?0:loop?frameIndex%frames.length:Math.min(frameIndex,last);
  const image=mummyResources.images.get(e.pose+'/'+frames[index]);
- if(!image?.complete||!image.naturalWidth)return false;
- const scale=0.20,width=512*scale,height=512*scale;
- const anchorX=256,anchorY=472;
+ if(!image?.complete||image.naturalWidth!==mummyResources.manifest.width||image.naturalHeight!==mummyResources.manifest.height)return false;
+ const scaleX=0.20*512/mummyResources.manifest.width,scaleY=0.20*512/mummyResources.manifest.height,width=mummyResources.manifest.width*scaleX,height=mummyResources.manifest.height*scaleY;
+ const anchorX=mummyResources.manifest.width/2,anchorY=472*mummyResources.manifest.height/512;
  g.save();
  try{
   g.translate(e.x,e.y);
   g.scale(e.dir||1,1);
-  g.imageSmoothingEnabled=false;
-  g.drawImage(image,-anchorX*scale,-anchorY*scale,width,height);
+  g.imageSmoothingEnabled=true;
+  g.imageSmoothingQuality='high';
+  g.drawImage(image,-anchorX*scaleX,-anchorY*scaleY,width,height);
  }catch(error){mummyResources.failed.add('draw');return false}
  finally{g.restore()}
  return true;
@@ -233,7 +234,7 @@ if(enabled&&!hero.dead&&!hero.inPit&&hero.pose==='idle'&&hero.onGround&&keys.siz
 function line(x,y,a,b,color,w=5){g.strokeStyle=color;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 // The sole rows come from the eight approved walk PNGs.
-const guardWalkSoles=[1496,1493,1494,1495,1487,1494,1494,1495];
+const guardWalkSoles=[187,186.625,186.75,186.875,185.875,186.75,186.75,186.875];
 const guardWalkFrames=guardWalkSoles.map((_,index)=>{
  const image=new Image();
  image.src='assets/enemies/guard/walk/'+String(index+1).padStart(2,'0')+'.png';
@@ -323,14 +324,21 @@ function drawGuardSprite(e){
  const index=shotDeath?guardShotDeathFrame(e.t):whipDeath?guardWhipDeathFrame(e.t):kickDeath?guardKickDeathFrame(e.t):punchDeath?guardPunchDeathFrame(e.t):celebrating?guardVictoryFrame(e.t):attacking?Math.min(5,Math.floor(e.t/enemyAttackDuration*6)):Math.floor(e.t*9)%guardWalkFrames.length;
  const image=(shotDeath?guardShotDeathFrames:whipDeath?guardWhipDeathFrames:kickDeath?guardKickDeathFrames:punchDeath?guardPunchDeathFrames:celebrating?guardVictoryFrames:attacking?guardAttackFrames:guardWalkFrames)[index];
  if(!image?.complete||!image.naturalWidth)return false;
- const scale=80/1477;
+ const sourceWidth=kickDeath?2176:punchDeath?1664:shotDeath||whipDeath?1536:attacking||celebrating?1280:1024;
+ const sourceHeight=1536;
+ const targetScale=Math.min(288/sourceWidth,192/sourceHeight);
+ const expectedWidth=Math.round(sourceWidth*targetScale),expectedHeight=Math.round(sourceHeight*targetScale);
+ if(image.naturalWidth!==expectedWidth||image.naturalHeight!==expectedHeight)return false;
+ const reductionX=image.naturalWidth/sourceWidth,reductionY=image.naturalHeight/sourceHeight;
+ const baseScale=80/1477,scaleX=baseScale/reductionX,scaleY=baseScale/reductionY;
  g.save();
  try{
   const shift=whipDeath?whipDeathHorizontalShift(e,Math.min(1,e.t),85):kickDeath?kickDeathHorizontalShift(e,Math.min(1,e.t/enemyDeathDuration.kickDeath/.85)):0;
   g.translate(e.x+shift,e.y-(kickDeath?guardKickDeathLift[index]:0));
   g.scale((kickDeath||whipDeath||shotDeath)&&e.deathDirection?-e.deathDirection:e.dir,1);
-  const anchorY=(shotDeath||whipDeath||kickDeath||punchDeath||attacking||celebrating)?1492:guardWalkSoles[index];
-  g.drawImage(image,-image.naturalWidth/2*scale,-anchorY*scale,image.naturalWidth*scale,image.naturalHeight*scale);
+  const anchorY=(shotDeath||whipDeath||kickDeath||punchDeath||attacking||celebrating)?186.5:guardWalkSoles[index];
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(image,-image.naturalWidth/2*scaleX,-anchorY*scaleY,image.naturalWidth*scaleX,image.naturalHeight*scaleY);
   return true;
  }catch{
   return false;
@@ -338,23 +346,25 @@ function drawGuardSprite(e){
   g.restore();
  }
 }
+const cultistFrameDimensions={walk:[192,192],attack:[192,192],victory:[171,192],punchDeath:[203,192],kickDeath:[203,192],whipDeath:[288,160],shotDeath:[288,160]};
+function cultistFrameReady(image,pose){const size=cultistFrameDimensions[pose];return Boolean(size&&image?.complete&&image.naturalWidth===size[0]&&image.naturalHeight===size[1])}
 const cultistWalkFrames=Array.from({length:8},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/walk/'+String(index+1).padStart(2,'0')+'.png';return image});
-function drawCultistWalk(e){if(e.kind!=='Культист'||e.dead||e.pose!=='walk')return false;const image=cultistWalkFrames[Math.floor(e.t*9)%cultistWalkFrames.length];if(!image?.complete||!image.naturalWidth)return false;g.save();try{g.translate(e.x,e.y);g.scale(e.dir,1);g.drawImage(image,-40,-80,80,80);return true}catch{return false}finally{g.restore()}}
+function drawCultistWalk(e){if(e.kind!=='Культист'||e.dead||e.pose!=='walk')return false;const image=cultistWalkFrames[Math.floor(e.t*9)%cultistWalkFrames.length];if(!cultistFrameReady(image,'walk'))return false;g.save();try{g.translate(e.x,e.y);g.scale(e.dir,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(image,-40,-80,80,80);return true}catch{return false}finally{g.restore()}}
 const cultistAttackFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/attack/'+String(index+1).padStart(2,'0')+'.png';return image});
 const cultistVictoryFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/victory/'+String(index+1).padStart(2,'0')+'.png';return image});
 const cultistPunchDeathFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/punchDeath/'+String(index+1).padStart(2,'0')+'.png';return image});
 function cultistPunchDeathFrame(time){return Math.min(cultistPunchDeathFrames.length-1,Math.floor(time/enemyDeathDuration.punchDeath*cultistPunchDeathFrames.length))}
 function isCultistPunchDeath(e){return e.kind==='Культист'&&e.dead&&e.pose==='punchDeath'}
 function cultistPunchDeathHorizontalShift(e,progress){const slide=1-Math.pow(1-progress,3),direction=e.deathDirection||e.dir;return Math.max(572,Math.min(915,e.x+direction*20*slide))-e.x}
-function drawCultistPunchDeath(e){if(!isCultistPunchDeath(e))return false;const image=cultistPunchDeathFrames[cultistPunchDeathFrame(e.t)];if(!image?.complete||image.naturalWidth!==1080||image.naturalHeight!==1024)return false;const scale=80/1024,progress=Math.min(1,e.t/enemyDeathDuration.punchDeath),shift=cultistPunchDeathHorizontalShift(e,progress);g.save();try{g.translate(e.x+shift,e.y);g.scale(e.dir,1);g.drawImage(image,-image.naturalWidth*scale/2,-80,image.naturalWidth*scale,80);return true}catch{return false}finally{g.restore()}}
+function drawCultistPunchDeath(e){if(!isCultistPunchDeath(e))return false;const image=cultistPunchDeathFrames[cultistPunchDeathFrame(e.t)];if(!cultistFrameReady(image,'punchDeath'))return false;const progress=Math.min(1,e.t/enemyDeathDuration.punchDeath),shift=cultistPunchDeathHorizontalShift(e,progress);g.save();try{g.translate(e.x+shift,e.y);g.scale(e.dir,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(image,-42.1875,-80,84.375,80);return true}catch{return false}finally{g.restore()}}
 const cultistKickDeathFrames=Array.from({length:8},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/kickDeath/'+String(index+1).padStart(2,'0')+'.png';return image});
 function cultistKickDeathFrame(time){return Math.min(cultistKickDeathFrames.length-1,Math.floor(time/enemyDeathDuration.kickDeath*cultistKickDeathFrames.length))}
 function isCultistKickDeath(e){return e.kind==='Культист'&&e.dead&&e.pose==='kickDeath'}
-function drawCultistKickDeath(e){if(!isCultistKickDeath(e))return false;const image=cultistKickDeathFrames[cultistKickDeathFrame(e.t)];if(!image?.complete||image.naturalWidth!==1080||image.naturalHeight!==1024)return false;const progress=Math.min(1,e.t/enemyDeathDuration.kickDeath/.85),shift=kickDeathHorizontalShift(e,progress),scale=80/1024;g.save();try{g.translate(e.x+shift,e.y);g.scale(e.dir,1);g.drawImage(image,-image.naturalWidth*scale/2,-80,image.naturalWidth*scale,80);return true}catch{return false}finally{g.restore()}}
+function drawCultistKickDeath(e){if(!isCultistKickDeath(e))return false;const image=cultistKickDeathFrames[cultistKickDeathFrame(e.t)];if(!cultistFrameReady(image,'kickDeath'))return false;const progress=Math.min(1,e.t/enemyDeathDuration.kickDeath/.85),shift=kickDeathHorizontalShift(e,progress);g.save();try{g.translate(e.x+shift,e.y);g.scale(e.dir,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(image,-42.1875,-80,84.375,80);return true}catch{return false}finally{g.restore()}}
 function cultistVictoryFrame(time){return Math.min(cultistVictoryFrames.length-1,Math.floor(time/1.5*cultistVictoryFrames.length))}
-function drawCultistVictory(e){if(e.kind!=='Культист'||e.dead||e.pose!=='victory')return false;const image=cultistVictoryFrames[cultistVictoryFrame(e.t)];if(!image?.complete||image.naturalWidth!==1024||image.naturalHeight!==1152)return false;g.save();try{g.translate(e.x,e.y);g.scale(e.dir,1);g.drawImage(image,-40,-90,80,90);return true}catch{return false}finally{g.restore()}}
+function drawCultistVictory(e){if(e.kind!=='Культист'||e.dead||e.pose!=='victory')return false;const image=cultistVictoryFrames[cultistVictoryFrame(e.t)];if(!cultistFrameReady(image,'victory'))return false;g.save();try{g.translate(e.x,e.y);g.scale(e.dir,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(image,-40,-90,80,90);return true}catch{return false}finally{g.restore()}}
 function cultistAttackFrame(time){return Math.min(cultistAttackFrames.length-1,Math.floor(time/enemyAttackDuration*cultistAttackFrames.length))}
-function drawCultistAttack(e){if(e.kind!=='\u041a\u0443\u043b\u044c\u0442\u0438\u0441\u0442'||e.dead||e.pose!=='attack')return false;const image=cultistAttackFrames[cultistAttackFrame(e.t)];if(!image?.complete||!image.naturalWidth)return false;g.save();try{g.translate(e.x,e.y);g.scale(e.dir,1);g.drawImage(image,-40,-80,80,80);return true}catch{return false}finally{g.restore()}}
+function drawCultistAttack(e){if(e.kind!=='\u041a\u0443\u043b\u044c\u0442\u0438\u0441\u0442'||e.dead||e.pose!=='attack')return false;const image=cultistAttackFrames[cultistAttackFrame(e.t)];if(!cultistFrameReady(image,'attack'))return false;g.save();try{g.translate(e.x,e.y);g.scale(e.dir,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(image,-40,-80,80,80);return true}catch{return false}finally{g.restore()}}
 const cultistWhipDeathFrames=Array.from({length:6},(_,index)=>{
  const image=new Image();
  image.src='assets/enemies/cultist/whipDeath/'+String(index+1).padStart(2,'0')+'.png';
@@ -368,14 +378,13 @@ function cultistWhipDeathFrame(time){
 function drawCultistWhipDeath(e){
  if(!isCultistWhipDeath(e))return false;
  const image=cultistWhipDeathFrames[cultistWhipDeathFrame(e.t)];
- if(!image?.complete||image.naturalWidth!==2304||image.naturalHeight!==1280)return false;
- const scale=80/1024;
+ if(!cultistFrameReady(image,'whipDeath'))return false;
  const shift=whipDeathHorizontalShift(e,Math.min(1,e.t/enemyDeathDuration.whipDeath),85);
  g.save();
  try{
   g.translate(e.x+shift,e.y);
   g.scale(e.dir,1);
-  g.drawImage(image,-1152*scale,-1152*scale,2304*scale,1280*scale);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(image,-90,-90,180,100);
   return true;
  }catch{return false}finally{g.restore()}
 }
@@ -392,13 +401,12 @@ function cultistShotDeathFrame(time){
 function drawCultistShotDeath(e){
  if(!isCultistShotDeath(e))return false;
  const image=cultistShotDeathFrames[cultistShotDeathFrame(e.t)];
- if(!image?.complete||image.naturalWidth!==2304||image.naturalHeight!==1280)return false;
- const scale=80/1024;
+ if(!cultistFrameReady(image,'shotDeath'))return false;
  g.save();
  try{
   g.translate(e.x,e.y);
   g.scale(e.deathDirection ? -e.deathDirection : e.dir,1);
-  g.drawImage(image,-1152*scale,-1152*scale,2304*scale,1280*scale);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(image,-90,-90,180,100);
   return true;
  }catch{return false}finally{g.restore()}
 }
@@ -439,7 +447,7 @@ function drawPreparedEnemySprite(e){
   index=progress<.15?0:progress<.30?1:progress<.85?2:3;
  }
  const image=frames[index];
- if(!image?.complete||image.naturalWidth!==1152||image.naturalHeight!==896)return false;
+ if(!image?.complete||image.naturalWidth!==247||image.naturalHeight!==192)return false;
  let shift=0, direction=e.dir;
  if(e.dead){
   if(e.pose==='whipDeath')shift=whipDeathHorizontalShift(e,progress,sprite.folder==='crocodile'?75:85);
@@ -450,12 +458,13 @@ function drawPreparedEnemySprite(e){
   }
   if(e.deathDirection)direction=-e.deathDirection;
  }
- const scale=sprite.scale;
+ const reductionX=image.naturalWidth/1152,reductionY=image.naturalHeight/896,scaleX=sprite.scale/reductionX,scaleY=sprite.scale/reductionY;
  g.save();
  try{
   g.translate(e.x+shift,e.y);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.scale(direction,1);
-  g.drawImage(image,-576*scale,-832*scale,1152*scale,896*scale);
+  g.drawImage(image,-576*reductionX*scaleX,-832*reductionY*scaleY,image.naturalWidth*scaleX,image.naturalHeight*scaleY);
   return true;
  }catch{return false}finally{g.restore()}
 }
