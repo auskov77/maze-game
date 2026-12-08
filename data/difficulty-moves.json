@@ -1,0 +1,5 @@
+{
+  "easy": ["punch", "kick", "whip", "pistol"],
+  "medium": ["punch", "kick", "whip"],
+  "hard": ["punch", "kick"]
+}
