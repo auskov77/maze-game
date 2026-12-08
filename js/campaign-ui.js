@@ -29,7 +29,7 @@
   function modalPortrait(file,accent){
     const effect=byId('effect');effect.replaceChildren();
     if(accent)effect.innerHTML='<span class="trumpet" aria-hidden="true">'+accent+'</span>';
-    const img=document.createElement('img');img.src='/assets/hero/'+file+'.webp';img.alt='';
+    const img=document.createElement('img');img.src='assets/hero/'+file+'.webp';img.alt='';
     img.onerror=()=>img.remove();effect.append(img);
   }
   function resultText(){
@@ -52,7 +52,7 @@
       const final=!demoSession&&sandboxLevelKey==='hard';
       title.textContent=final?'\u041f\u043e\u0437\u0434\u0440\u0430\u0432\u043b\u044f\u044e! \u042d\u043a\u0441\u043f\u0435\u0434\u0438\u0446\u0438\u044f \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u0430':'\u0423\u0440\u043e\u0432\u0435\u043d\u044c \u043f\u0440\u043e\u0439\u0434\u0435\u043d';modalPortrait('happy',final?'&#127942;':'');
       result.textContent=resultText();action.textContent=demoSession||final?'В главное меню':'Следующий уровень';
-      action.onclick=()=>{if(demoSession||final){location.href='/index.html?menu=1';return}selectSandboxLevel(sandboxLevelKey==='easy'?'medium':'hard');};
+      action.onclick=()=>{if(demoSession||final){location.href='index.html?menu=1';return}selectSandboxLevel(sandboxLevelKey==='easy'?'medium':'hard');};
       if(final)AudioFX.finale();else AudioFX.win();stopAmbient();
     }
     if(!modal.open)modal.showModal();

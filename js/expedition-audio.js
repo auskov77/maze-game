@@ -2,9 +2,17 @@
 window.GameAudio = (() => {
     let context = null, master = null, volume = 0.25, muted = false;
     let pending = null, enemyBus = null, enemyVolume = 1;
-    const buffers = new Map(), active = new Set();
+    const buffers = new Map(), mediaSources = new Map(), active = new Set();
+    function updateMediaVolume() {
+        for (const source of active) {
+            if (!(source instanceof HTMLMediaElement)) continue;
+            const channelGain = source.__gameAudioChannel === 'enemy' ? enemyVolume : 1;
+            source.volume = muted ? 0 : Math.max(0, Math.min(1, volume * channelGain * (source.__gameAudioGain ?? 1)));
+        }
+    }
     function applyVolume() {
         if (master) master.gain.setTargetAtTime(muted ? 0 : volume, context.currentTime, 0.015);
+        updateMediaVolume();
     }
     let guardIntimidationReady, guardVictoryReady, guardPunchFallReady, guardKickFallReady, guardWhipFallReady, guardShotArmorReady, guardShotPainReady, guardShotFloorReady, cultistVictoryReady, cultistPunchLandingReady, cultistKickLandingReady, cultistWhipLandingReady, cultistShotPainReady, cultistShotLandingReady, archerVictoryReady;
     async function unlock() {
@@ -113,6 +121,31 @@ window.GameAudio = (() => {
     }
     function load(name, url) {
         if (!context) return Promise.resolve(false);
+        if (location.protocol === 'file:') {
+            let media = mediaSources.get(name);
+            if (!media) {
+                media = new Audio(url);
+                media.preload = 'auto';
+                mediaSources.set(name, media);
+            }
+            return new Promise(resolve => {
+                let settled = false;
+                const finish = ok => {
+                    if (settled) return;
+                    settled = true;
+                    media.removeEventListener('loadeddata', onReady);
+                    media.removeEventListener('canplaythrough', onReady);
+                    media.removeEventListener('error', onError);
+                    resolve(ok);
+                };
+                const onReady = () => finish(true);
+                const onError = () => finish(false);
+                media.addEventListener('loadeddata', onReady, {once:true});
+                media.addEventListener('canplaythrough', onReady, {once:true});
+                media.addEventListener('error', onError, {once:true});
+                try { media.load(); if (media.readyState >= 2) finish(true); } catch (_) { finish(false); }
+            });
+        }
         return fetch(url).then(r => {
             if (!r.ok) throw new Error('Audio unavailable');
             return r.arrayBuffer();
@@ -148,7 +181,28 @@ window.GameAudio = (() => {
         return play(name, options);
     }
     function play(name, options = {}) {
-        if (!context || context.state !== 'running' || muted || !buffers.has(name)) return null;
+        if (!context || context.state !== 'running' || muted) return null;
+        if (!buffers.has(name)) {
+            const template = mediaSources.get(name);
+            if (!template) return null;
+            const source = template.cloneNode();
+            source.preload = 'auto';
+            source.loop = Boolean(options.loop);
+            source.playbackRate = Math.max(.5,Math.min(2,options.rate??1));
+            source.__gameAudioChannel = options.channel === 'enemy' ? 'enemy' : 'hero';
+            source.__gameAudioGain = Math.max(0, Math.min(1, options.gain ?? 1));
+            active.add(source);
+            updateMediaVolume();
+            source.addEventListener('ended', () => active.delete(source), {once:true});
+            source.addEventListener('error', () => active.delete(source), {once:true});
+            try { source.currentTime = 0; } catch (_) {}
+            const result = source.play();
+            if (result && typeof result.catch === 'function') result.catch(() => { active.delete(source); });
+            if (Number.isFinite(options.duration) && options.duration > 0) {
+                setTimeout(() => { if (active.has(source)) stop(source); }, options.duration * 1000);
+            }
+            return source;
+        }
         const source = context.createBufferSource(), gain = context.createGain();
         source.buffer = buffers.get(name);
         source.loop = Boolean(options.loop);
@@ -158,13 +212,23 @@ window.GameAudio = (() => {
         if(Number.isFinite(options.duration)&&options.duration>0)started.stop(context.currentTime+options.duration);
         return started;
     }
-    function stop(source) { if (source && active.has(source)) { try { source.stop(); } catch (_) {} } }
+    function stop(source) {
+        if (!source || !active.has(source)) return;
+        if (source instanceof HTMLMediaElement) {
+            source.pause();
+            try { source.currentTime = 0; } catch (_) {}
+            active.delete(source);
+            return;
+        }
+        try { source.stop(); } catch (_) {}
+    }
     function stopAll() { for (const source of active) stop(source); }
     function setVolume(value) { if (Number.isFinite(value)) { volume = Math.max(0, Math.min(1, value)); applyVolume(); } }
     function setEnemyVolume(value) {
         if (!Number.isFinite(value)) return;
         enemyVolume = Math.max(0, Math.min(1, value));
         if (enemyBus) enemyBus.gain.setTargetAtTime(enemyVolume, context.currentTime, 0.015);
+        updateMediaVolume();
     }
     function setMuted(value) { muted = Boolean(value); applyVolume(); }
     function testTone() {

@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Побег из лабиринта — Кампания</title><link rel="stylesheet" href="/css/game.css"><style>
+﻿<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Побег из лабиринта — Кампания</title><link rel="stylesheet" href="css/game.css"><style>
 [hidden]{display:none!important}body{padding:18px;background:#261b14;color:#382414}
 main.frame{max-width:1240px;height:calc(100dvh - 36px);min-height:0;max-height:calc(100dvh - 36px);gap:clamp(5px,1vh,12px);overflow:hidden}
 .game-header,.game-footer{flex-shrink:0}
@@ -49,8 +49,8 @@ main.frame{max-width:1240px;height:calc(100dvh - 36px);min-height:0;max-height:c
 <dialog id="modal" class="game-modal" aria-labelledby="title">
 <h2 id="title"></h2><div id="effect"></div><p id="result"></p>
 <button type="button" id="action">Продолжить</button>
-<a href="/index.html?menu=1">В главное меню</a>
-</dialog><script src="/assets/audio/hero/recordings.js"></script><script src="/assets/audio/enemies/recordings.js"></script><script src="/js/audio.js"></script><script src="/js/expedition-audio.js"></script><script src="/js/expedition-hero-audio.js"></script><script src="/js/expedition-enemy-audio.js"></script><script>
+<a href="index.html?menu=1">В главное меню</a>
+</dialog><script src="assets/audio/hero/recordings.js"></script><script src="assets/audio/enemies/recordings.js"></script><script src="js/audio.js"></script><script src="js/expedition-audio.js"></script><script src="js/expedition-hero-audio.js"></script><script src="js/expedition-enemy-audio.js"></script><script src="data/difficulty-moves.js"></script><script src="assets/enemies/mummy/manifest-data.js"></script><script>
 const $=id=>document.getElementById(id),g=$('field').getContext('2d'),keys=new Set(),floor=350,pitLeft=440,pitRight=560;
 const sandboxWorldWidth=2172;
 const segmentsFromGaps=gaps=>{const result=[];let left=0;for(const [gapLeft,gapRight] of gaps){if(gapLeft>left)result.push([left,gapLeft]);left=gapRight}if(left<sandboxWorldWidth)result.push([left,sandboxWorldWidth]);return result};
@@ -80,29 +80,30 @@ spriteManifest.animations.idleHat={frames:idleFramePaths('idleHat',hatSequence),
 const sprites={};
 const sandboxImage=src=>{const img=new Image();img.src=src;return img};
 const sandboxAssets={
- back:sandboxImage('/assets/environment/parallax-preview/back-panorama-clean.png'),
- middle:sandboxImage('/assets/environment/parallax-preview/mid-arches.png'),
- torchMount:sandboxImage('/assets/environment/torches/sconce.png'),
- torchFlames:Array.from({length:6},(_,i)=>sandboxImage('/assets/environment/torches/flame/'+String(i+1).padStart(2,'0')+'.png')),
- platformLeft:sandboxImage('/assets/environment/platform-left.png'),
- platformRight:sandboxImage('/assets/environment/platform-right.png'),
- fronts:{easy:sandboxImage('/assets/environment/level-sandbox/front-easy.png'),medium:sandboxImage('/assets/environment/level-sandbox/front-medium.png'),hard:sandboxImage('/assets/environment/level-sandbox/front-hard.png')},
- waterfall:Array.from({length:8},(_,i)=>sandboxImage('/assets/environment/parallax-preview/waterfall/'+String(i+1).padStart(2,'0')+'.png')),
- coins:Array.from({length:8},(_,i)=>sandboxImage('/assets/environment/level-items/coin/'+String(i+1).padStart(2,'0')+'.png')),
- finishFlags:Array.from({length:8},(_,i)=>sandboxImage('/assets/environment/level-items/flag/'+String(i+1).padStart(2,'0')+'.png')),
- key:sandboxImage('/assets/environment/level-items/key/key.png'),
-  creatures:{rat:Array.from({length:8},(_,i)=>sandboxImage('/assets/creatures/rat/'+String(i+1).padStart(2,'0')+'.png')),snake:Array.from({length:8},(_,i)=>sandboxImage('/assets/creatures/snake/'+String(i+1).padStart(2,'0')+'.png')),spider:Array.from({length:8},(_,i)=>sandboxImage('/assets/creatures/spider/'+String(i+1).padStart(2,'0')+'.png'))}
+ back:sandboxImage('assets/environment/parallax-preview/back-panorama-clean.png'),
+ middle:sandboxImage('assets/environment/parallax-preview/mid-arches.png'),
+ torchMount:sandboxImage('assets/environment/torches/sconce.png'),
+ torchFlames:Array.from({length:6},(_,i)=>sandboxImage('assets/environment/torches/flame/'+String(i+1).padStart(2,'0')+'.png')),
+ platformLeft:sandboxImage('assets/environment/platform-left.png'),
+ platformRight:sandboxImage('assets/environment/platform-right.png'),
+ fronts:{easy:sandboxImage('assets/environment/level-sandbox/front-easy.png'),medium:sandboxImage('assets/environment/level-sandbox/front-medium.png'),hard:sandboxImage('assets/environment/level-sandbox/front-hard.png')},
+ waterfall:Array.from({length:8},(_,i)=>sandboxImage('assets/environment/parallax-preview/waterfall/'+String(i+1).padStart(2,'0')+'.png')),
+ coins:Array.from({length:8},(_,i)=>sandboxImage('assets/environment/level-items/coin/'+String(i+1).padStart(2,'0')+'.png')),
+ finishFlags:Array.from({length:8},(_,i)=>sandboxImage('assets/environment/level-items/flag/'+String(i+1).padStart(2,'0')+'.png')),
+ key:sandboxImage('assets/environment/level-items/key/key.png'),
+  creatures:{rat:Array.from({length:8},(_,i)=>sandboxImage('assets/creatures/rat/'+String(i+1).padStart(2,'0')+'.png')),snake:Array.from({length:8},(_,i)=>sandboxImage('assets/creatures/snake/'+String(i+1).padStart(2,'0')+'.png')),spider:Array.from({length:8},(_,i)=>sandboxImage('assets/creatures/spider/'+String(i+1).padStart(2,'0')+'.png'))}
 };
 for(const [name,a] of Object.entries(spriteManifest.animations)){
- sprites[name]=a.frames.map(path=>{const img=new Image();img.src='/assets/hero/'+path;return img});
+ sprites[name]=a.frames.map(path=>{const img=new Image();img.src='assets/hero/'+path;return img});
 }
 const mummyResources={manifest:null,images:new Map(),failed:new Set(),promise:null};
 function loadMummyResources(){
  if(mummyResources.promise)return mummyResources.promise;
- mummyResources.promise=fetch('/assets/enemies/mummy/manifest.json').then(response=>{
+ const manifestPromise=location.protocol==='file:'?Promise.resolve(window.MUMMY_MANIFEST_DATA):fetch('assets/enemies/mummy/manifest.json').then(response=>{
   if(!response.ok)throw new Error('Mummy manifest HTTP '+response.status);
   return response.json();
- }).then(manifest=>{
+ });
+ mummyResources.promise=manifestPromise.then(manifest=>{
   const names=['idle','walk','attack','punchDeath','kickDeath','whipDeath','shotDeath','victory'];
   if(manifest.id!=='mummy'||manifest.width!==512||manifest.height!==512||names.some(name=>!Array.isArray(manifest.animations?.[name]?.frames)||!manifest.animations[name].frames.length))throw new Error('Invalid mummy manifest');
   mummyResources.manifest=manifest;
@@ -112,7 +113,7 @@ function loadMummyResources(){
    const image=new Image();
    image.onload=()=>{mummyResources.images.set(key,image);resolve()};
    image.onerror=()=>{mummyResources.failed.add(key);resolve()};
-   image.src='/assets/enemies/mummy/'+frame;
+   image.src='assets/enemies/mummy/'+frame;
   }))));
  }).catch(error=>{mummyResources.failed.add('manifest');console.warn('Mummy sprite fallback enabled',error);return null});
  return mummyResources.promise;
@@ -175,7 +176,8 @@ const difficultyKey=(()=>{const saved=localStorage.getItem('difficulty');return 
 let allowedMovesByDifficulty=null;
 const moveLabels={pistol:'Z — выстрел',punch:'X — кулак',kick:'B — нога',whip:'C — хлыст'};
 function updateActionHint(){const hint=$('level-hint');if(!hint)return;const moves=allowedMovesByDifficulty?.map(move=>moveLabels[move]).filter(Boolean)??[];hint.textContent='← → движение · ↑/Space — прыжок'+(moves.length?' · '+moves.join(' · '):allowedMovesByDifficulty?'':' · приёмы недоступны')+' · ↓ — присесть'}
-fetch('/data/difficulty-moves.json').then(response=>{if(!response.ok)throw new Error('difficulty config unavailable');return response.json()}).then(config=>{const allowed=['pistol','punch','kick','whip'];for(const level of ['easy','medium','hard'])if(!Array.isArray(config[level])||config[level].some(move=>!allowed.includes(move)))throw new Error('invalid difficulty config');allowedMovesByDifficulty=config[difficultyKey];updateActionHint()}).catch(()=>{allowedMovesByDifficulty=null;updateActionHint()});
+const difficultyConfigPromise=location.protocol==='file:'?Promise.resolve(window.DIFFICULTY_MOVES_DATA):fetch('data/difficulty-moves.json').then(response=>{if(!response.ok)throw new Error('difficulty config unavailable');return response.json()});
+difficultyConfigPromise.then(config=>{const allowed=['pistol','punch','kick','whip'];for(const level of ['easy','medium','hard'])if(!Array.isArray(config[level])||config[level].some(move=>!allowed.includes(move)))throw new Error('invalid difficulty config');allowedMovesByDifficulty=config[difficultyKey];updateActionHint()}).catch(()=>{allowedMovesByDifficulty=null;updateActionHint()});
 function action(p){if(!enabled||hero.dead)return;const move={shoot:'pistol',punch:'punch',kick:'kick',whip:'whip'}[p];if(move&&(!allowedMovesByDifficulty||!allowedMovesByDifficulty.includes(move)))return;interruptIdleAction();if(hero.pose==='standUp'||(hero.pose==='crouch'&&!keys.has('ArrowDown'))){hero.pose='idle';hero.t=0;}if(hero.pose!=='idle'&&hero.pose!=='walk')return;if(p==='jump'){if(hero.onGround||hero.y===floor&&solid(hero.x)){hero.vy=-650;hero.onGround=false;hero.pose='jump';hero.t=0}return}hero.pose=p;hero.t=0;hero.fired=false}
 function fire(e,enemy,arrow=false){
  if(!enemy)window.HeroSound?.cue('shot');
@@ -234,18 +236,18 @@ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 const guardWalkSoles=[1496,1493,1494,1495,1487,1494,1494,1495];
 const guardWalkFrames=guardWalkSoles.map((_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/guard/walk/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/guard/walk/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 const enemyAttackDuration=1.05,enemyShotTime=.55,guardAttackAccent=enemyAttackDuration/2;
 const guardAttackFrames=Array.from({length:6},(_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/guard/attack/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/guard/attack/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 const guardVictoryFrames=Array.from({length:6},(_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/guard/victory/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/guard/victory/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 function guardVictoryFrame(time){
@@ -253,7 +255,7 @@ function guardVictoryFrame(time){
 }
 const guardPunchDeathFrames=Array.from({length:6},(_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/guard/punchDeath/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/guard/punchDeath/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 function isGuardPunchDeath(e){
@@ -265,7 +267,7 @@ function guardPunchDeathFrame(time){
 }
 const guardKickDeathFrames=Array.from({length:8},(_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/guard/kickDeath/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/guard/kickDeath/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 // Vertical placement from the review sheet, applied once to the floor-aligned PNGs.
@@ -283,7 +285,7 @@ function kickDeathHorizontalShift(e,flight){
 }
 const guardWhipDeathFrames=Array.from({length:6},(_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/guard/whipDeath/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/guard/whipDeath/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 function isGuardWhipDeath(e){
@@ -299,7 +301,7 @@ function whipDeathHorizontalShift(e,progress,margin){
 }
 const guardShotDeathFrames=Array.from({length:6},(_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/guard/shotDeath/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/guard/shotDeath/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 function isGuardShotDeath(e){
@@ -336,16 +338,16 @@ function drawGuardSprite(e){
   g.restore();
  }
 }
-const cultistWalkFrames=Array.from({length:8},(_,index)=>{const image=new Image();image.src='/assets/enemies/cultist/walk/'+String(index+1).padStart(2,'0')+'.png';return image});
+const cultistWalkFrames=Array.from({length:8},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/walk/'+String(index+1).padStart(2,'0')+'.png';return image});
 function drawCultistWalk(e){if(e.kind!=='Культист'||e.dead||e.pose!=='walk')return false;const image=cultistWalkFrames[Math.floor(e.t*9)%cultistWalkFrames.length];if(!image?.complete||!image.naturalWidth)return false;g.save();try{g.translate(e.x,e.y);g.scale(e.dir,1);g.drawImage(image,-40,-80,80,80);return true}catch{return false}finally{g.restore()}}
-const cultistAttackFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='/assets/enemies/cultist/attack/'+String(index+1).padStart(2,'0')+'.png';return image});
-const cultistVictoryFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='/assets/enemies/cultist/victory/'+String(index+1).padStart(2,'0')+'.png';return image});
-const cultistPunchDeathFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='/assets/enemies/cultist/punchDeath/'+String(index+1).padStart(2,'0')+'.png';return image});
+const cultistAttackFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/attack/'+String(index+1).padStart(2,'0')+'.png';return image});
+const cultistVictoryFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/victory/'+String(index+1).padStart(2,'0')+'.png';return image});
+const cultistPunchDeathFrames=Array.from({length:6},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/punchDeath/'+String(index+1).padStart(2,'0')+'.png';return image});
 function cultistPunchDeathFrame(time){return Math.min(cultistPunchDeathFrames.length-1,Math.floor(time/enemyDeathDuration.punchDeath*cultistPunchDeathFrames.length))}
 function isCultistPunchDeath(e){return e.kind==='Культист'&&e.dead&&e.pose==='punchDeath'}
 function cultistPunchDeathHorizontalShift(e,progress){const slide=1-Math.pow(1-progress,3),direction=e.deathDirection||e.dir;return Math.max(572,Math.min(915,e.x+direction*20*slide))-e.x}
 function drawCultistPunchDeath(e){if(!isCultistPunchDeath(e))return false;const image=cultistPunchDeathFrames[cultistPunchDeathFrame(e.t)];if(!image?.complete||image.naturalWidth!==1080||image.naturalHeight!==1024)return false;const scale=80/1024,progress=Math.min(1,e.t/enemyDeathDuration.punchDeath),shift=cultistPunchDeathHorizontalShift(e,progress);g.save();try{g.translate(e.x+shift,e.y);g.scale(e.dir,1);g.drawImage(image,-image.naturalWidth*scale/2,-80,image.naturalWidth*scale,80);return true}catch{return false}finally{g.restore()}}
-const cultistKickDeathFrames=Array.from({length:8},(_,index)=>{const image=new Image();image.src='/assets/enemies/cultist/kickDeath/'+String(index+1).padStart(2,'0')+'.png';return image});
+const cultistKickDeathFrames=Array.from({length:8},(_,index)=>{const image=new Image();image.src='assets/enemies/cultist/kickDeath/'+String(index+1).padStart(2,'0')+'.png';return image});
 function cultistKickDeathFrame(time){return Math.min(cultistKickDeathFrames.length-1,Math.floor(time/enemyDeathDuration.kickDeath*cultistKickDeathFrames.length))}
 function isCultistKickDeath(e){return e.kind==='Культист'&&e.dead&&e.pose==='kickDeath'}
 function drawCultistKickDeath(e){if(!isCultistKickDeath(e))return false;const image=cultistKickDeathFrames[cultistKickDeathFrame(e.t)];if(!image?.complete||image.naturalWidth!==1080||image.naturalHeight!==1024)return false;const progress=Math.min(1,e.t/enemyDeathDuration.kickDeath/.85),shift=kickDeathHorizontalShift(e,progress),scale=80/1024;g.save();try{g.translate(e.x+shift,e.y);g.scale(e.dir,1);g.drawImage(image,-image.naturalWidth*scale/2,-80,image.naturalWidth*scale,80);return true}catch{return false}finally{g.restore()}}
@@ -355,7 +357,7 @@ function cultistAttackFrame(time){return Math.min(cultistAttackFrames.length-1,M
 function drawCultistAttack(e){if(e.kind!=='\u041a\u0443\u043b\u044c\u0442\u0438\u0441\u0442'||e.dead||e.pose!=='attack')return false;const image=cultistAttackFrames[cultistAttackFrame(e.t)];if(!image?.complete||!image.naturalWidth)return false;g.save();try{g.translate(e.x,e.y);g.scale(e.dir,1);g.drawImage(image,-40,-80,80,80);return true}catch{return false}finally{g.restore()}}
 const cultistWhipDeathFrames=Array.from({length:6},(_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/cultist/whipDeath/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/cultist/whipDeath/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 function isCultistWhipDeath(e){return e.kind==='Культист'&&e.dead&&e.pose==='whipDeath'}
@@ -379,7 +381,7 @@ function drawCultistWhipDeath(e){
 }
 const cultistShotDeathFrames=Array.from({length:6},(_,index)=>{
  const image=new Image();
- image.src='/assets/enemies/cultist/shotDeath/'+String(index+1).padStart(2,'0')+'.png';
+ image.src='assets/enemies/cultist/shotDeath/'+String(index+1).padStart(2,'0')+'.png';
  return image;
 });
 function isCultistShotDeath(e){return e.kind==='Культист'&&e.dead&&e.pose==='shotDeath'}
@@ -413,7 +415,7 @@ for(const sprite of preparedEnemySprites.values()){
   if(sprite.skip.includes(pose))continue;
   sprite.frames.set(pose,Array.from({length:4},(_,i)=>{
    const image=new Image();
-   image.src='/assets/enemies/'+sprite.folder+'/'+pose+'/0'+(i+1)+'.png';
+   image.src='assets/enemies/'+sprite.folder+'/'+pose+'/0'+(i+1)+'.png';
    return image;
   }));
  }
@@ -530,11 +532,11 @@ for(let i=0;i<35;i++){let x=rnd()*1000,y=0,len=15+rnd()*90;d.strokeStyle='#39432
 for(const x of [20,980]){d.strokeStyle='#a7a99b55';d.lineWidth=.7;for(let i=0;i<7;i++){let a=i*Math.PI/12;d.beginPath();d.moveTo(x,0);d.lineTo(x+(x<500?1:-1)*Math.cos(a)*95,Math.sin(a)*95);d.stroke()}for(let r=15;r<95;r+=15){d.beginPath();d.arc(x,0,r,x<500?0:Math.PI/2,x<500?Math.PI/2:Math.PI);d.stroke()}}
 }buildDungeon();
 function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
-const batFrames=Array.from({length:8},(_,i)=>{const img=new Image();img.src='/assets/creatures/bat/'+String(i+1).padStart(2,'0')+'.png';return img});
+const batFrames=Array.from({length:8},(_,i)=>{const img=new Image();img.src='assets/creatures/bat/'+String(i+1).padStart(2,'0')+'.png';return img});
 function drawBat(t,i,x,y){const img=batFrames[Math.floor(t*12+i*2)%8];if(!img.complete||!img.naturalWidth)return false;g.save();g.translate(x,y);g.scale(Math.cos(t*.23+i*1.7)>=0?1:-1,1);g.imageSmoothingEnabled=true;g.drawImage(img,-42,-26.25,84,52.5);g.restore();return true;}
 const ratFrames=Array.from({length:8},(_,i)=>{
  const img=new Image();
- img.src='/assets/creatures/rat/'+String(i+1).padStart(2,'0')+'.png';
+ img.src='assets/creatures/rat/'+String(i+1).padStart(2,'0')+'.png';
  return img;
 });
 function drawRat(t,i,x){
@@ -550,7 +552,7 @@ function drawRat(t,i,x){
 }
 const spiderFrames=Array.from({length:8},(_,i)=>{
  const img=new Image();
- img.src='/assets/creatures/spider/'+String(i+1).padStart(2,'0')+'.png';
+ img.src='assets/creatures/spider/'+String(i+1).padStart(2,'0')+'.png';
  return img;
 });
 function drawSpider(t,i,x,y){
@@ -565,7 +567,7 @@ function drawSpider(t,i,x,y){
 }
 const beetleFrames=Array.from({length:6},(_,i)=>{
  const img=new Image();
- img.src='/assets/creatures/beetle/'+String(i+1).padStart(2,'0')+'.png';
+ img.src='assets/creatures/beetle/'+String(i+1).padStart(2,'0')+'.png';
  return img;
 });
 function drawBeetle(t,i,x){
@@ -581,7 +583,7 @@ function drawBeetle(t,i,x){
 }
 const snakeFrames=Array.from({length:8},(_,i)=>{
  const img=new Image();
- img.src='/assets/creatures/snake/'+String(i+1).padStart(2,'0')+'.png';
+ img.src='assets/creatures/snake/'+String(i+1).padStart(2,'0')+'.png';
  return img;
 });
 function drawSnakes(t){
@@ -613,7 +615,7 @@ for(let i=0;i<2;i++){let a=i?pitRight+36:36,b=i?964:pitLeft-36,x=(a+b)/2+(b-a)/2
 for(let i=0;i<2;i++){let x=i?940:55,y=45+35*(1+Math.sin(t*.8+i));line(x,0,x,y,'#a9a69a66',.7);if(drawSpider(t,i,x,y))continue;oval(x,y,5,7,'#30221c');oval(x,y+6,3,3,'#61422d');for(let j=0;j<4;j++)for(const dir of [-1,1]){let yy=y-4+j*3;line(x,yy,x+dir*9,yy-5+Math.sin(t*9+j)*2,'#79563a',1.2);line(x+dir*9,yy-5+Math.sin(t*9+j)*2,x+dir*14,yy+4,'#79563a',1.2)}}
 for(let i=0;i<5;i++){let x=35+i*65+Math.sin(t*.9+i)*18,y=348;if(drawBeetle(t,i,x))continue;oval(x,y-2,3,2,'#29231a');for(let j=0;j<3;j++)line(x-2+j*2,y-2,x-4+j*4,y+Math.sin(t*15+j),'#796344',.8)}
 }
-const environmentImages=['background-clean','platform-left','platform-right'].map(name=>{const img=new Image();img.src='/assets/environment/'+name+'.png';return img});
+const environmentImages=['background-clean','platform-left','platform-right'].map(name=>{const img=new Image();img.src='assets/environment/'+name+'.png';return img});
 function drawEnvironment(){
  if(!environmentImages.every(img=>img.complete&&img.naturalWidth))return false;
  g.drawImage(environmentImages[0],0,0,1000,420);
@@ -623,7 +625,7 @@ function drawEnvironment(){
 }
 const flameFrames=Array.from({length:8},(_,i)=>{
  const img=new Image();
- img.src='/assets/environment/flame/'+String(i+1).padStart(2,'0')+'.png';
+ img.src='assets/environment/flame/'+String(i+1).padStart(2,'0')+'.png';
  return img;
 });
 function drawWallFlames(t){
@@ -684,7 +686,7 @@ function drawProjectile(s){
 }
 let sandboxWaterAudio=null;
 function startSandboxWaterAudio(){
- if(!sandboxWaterAudio){sandboxWaterAudio=new Audio('/assets/environment/parallax-preview/waterfall.ogg');sandboxWaterAudio.loop=true;sandboxWaterAudio.volume=.08;sandboxWaterAudio.preload='auto'}
+ if(!sandboxWaterAudio){sandboxWaterAudio=new Audio('assets/environment/parallax-preview/waterfall.ogg');sandboxWaterAudio.loop=true;sandboxWaterAudio.volume=.08;sandboxWaterAudio.preload='auto'}
  if(sandboxWaterAudio.paused)sandboxWaterAudio.play().catch(()=>{});
 }
 function stopSandboxWaterAudio(){if(sandboxWaterAudio&&!sandboxWaterAudio.paused)sandboxWaterAudio.pause()}
@@ -787,5 +789,5 @@ addEventListener('keydown',e=>{const code=e.code;if(controls.some(c=>c[1]===code
 addEventListener('keyup',e=>{up(e.code)});addEventListener('blur',()=>keys.clear());/* Initialized by campaign-ui.js after the campaign controls are installed. */
 </script></html>
 
-<script src="/js/storage.js"></script><script src="/js/progress.js"></script><script src="/js/campaign-ui.js"></script>
+<script src="js/storage.js"></script><script src="js/progress.js"></script><script src="js/campaign-ui.js"></script>
 </body></html>
